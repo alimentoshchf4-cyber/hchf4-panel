@@ -3,16 +3,17 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Panel Operativo — Alimentos HCHF4 C.A.</title>
+  <title>Sistema Operativo — Alimentos HCHF4 C.A.</title>
   <style>
     :root {
-      --bg: #f4f6f9;
+      --bg: #f3f6f4;
       --card: #ffffff;
       --text: #1e293b;
       --muted: #64748b;
-      --primary: #0f766e;
-      --primary-hover: #115e59;
-      --border: #e2e8f0;
+      --primary: #00a859;
+      --primary-dark: #007a33;
+      --accent: #ffd100;
+      --border: #dce5e0;
       --ok-bg: #dcfce7;
       --ok-text: #166534;
       --err-bg: #fee2e2;
@@ -26,298 +27,406 @@
       font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
       background: var(--bg);
       color: var(--text);
-      line-height: 1.45;
     }
 
     header {
       background: #0f172a;
       color: #ffffff;
-      padding: 18px 24px;
+      padding: 16px 24px;
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
       gap: 12px;
+      border-bottom: 4px solid var(--primary);
     }
 
-    header h1 {
-      margin: 0;
-      font-size: 1.2rem;
-    }
-
-    header .rif {
-      font-size: 0.9rem;
-      color: #cbd5e1;
-    }
+    header h1 { margin: 0; font-size: 1.2rem; }
+    header .sub { font-size: 0.88rem; color: #cbd5e1; margin-top: 2px; }
 
     .badge {
       padding: 6px 12px;
       border-radius: 999px;
       font-size: 0.85rem;
-      font-weight: 600;
+      font-weight: 700;
       background: #334155;
       color: #f8fafc;
     }
+    .badge.ok { background: var(--ok-bg); color: var(--ok-text); }
+    .badge.err { background: var(--err-bg); color: var(--err-text); }
 
-    .badge.ok {
-      background: var(--ok-bg);
-      color: var(--ok-text);
+    nav.tabs {
+      background: #ffffff;
+      border-bottom: 1px solid var(--border);
+      padding: 0 20px;
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
     }
 
-    .badge.err {
-      background: var(--err-bg);
-      color: var(--err-text);
+    .tab-btn {
+      background: transparent;
+      color: var(--muted);
+      border: none;
+      border-bottom: 3px solid transparent;
+      padding: 13px 14px;
+      font-weight: 600;
+      font-size: 0.92rem;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .tab-btn.active {
+      color: var(--primary-dark);
+      border-bottom-color: var(--primary);
     }
 
     main {
-      max-width: 1120px;
-      margin: 24px auto;
+      max-width: 1220px;
+      margin: 22px auto;
       padding: 0 16px;
-      display: grid;
-      gap: 20px;
     }
+
+    .panel { display: none; gap: 18px; flex-direction: column; }
+    .panel.active { display: flex; }
 
     .grid-2 {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-      gap: 20px;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 18px;
     }
 
     .card {
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 20px;
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+      padding: 18px;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.04);
     }
 
     .card h2 {
-      margin: 0 0 14px;
-      font-size: 1.05rem;
-      border-bottom: 1px solid var(--border);
+      margin: 0 0 12px;
+      font-size: 1.04rem;
       padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
     }
 
-    .field {
-      margin-bottom: 12px;
-    }
-
-    label {
-      display: block;
-      font-size: 0.85rem;
-      font-weight: 600;
-      margin-bottom: 4px;
-      color: #334155;
-    }
-
+    .field { margin-bottom: 11px; }
+    label { display: block; font-size: 0.84rem; font-weight: 600; margin-bottom: 4px; }
     input, select, textarea {
       width: 100%;
-      padding: 9px 11px;
+      padding: 8px 10px;
       border: 1px solid #cbd5e1;
       border-radius: 6px;
-      font-size: 0.95rem;
+      font-size: 0.92rem;
       font-family: inherit;
     }
 
-    button {
+    button.action {
       background: var(--primary);
-      color: #ffffff;
+      color: #fff;
       border: none;
       border-radius: 6px;
-      padding: 10px 16px;
-      font-size: 0.92rem;
+      padding: 9px 14px;
       font-weight: 600;
+      font-size: 0.9rem;
       cursor: pointer;
     }
+    button.action:hover { background: var(--primary-dark); }
+    button.danger { background: #dc2626; }
+    button.danger:hover { background: #b91c1c; }
 
-    button:hover {
-      background: var(--primary-hover);
-    }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
 
     .msg {
-      margin-top: 12px;
-      padding: 10px 12px;
+      margin-top: 10px;
+      padding: 9px 12px;
       border-radius: 6px;
-      font-size: 0.88rem;
+      font-size: 0.86rem;
       white-space: pre-wrap;
       display: none;
     }
+    .msg.ok { display: block; background: var(--ok-bg); color: var(--ok-text); }
+    .msg.err { display: block; background: var(--err-bg); color: var(--err-text); }
 
-    .msg.ok {
-      display: block;
-      background: var(--ok-bg);
-      color: var(--ok-text);
-    }
-
-    .msg.err {
-      display: block;
-      background: var(--err-bg);
-      color: var(--err-text);
-    }
-
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      margin-top: 12px;
-      font-size: 0.9rem;
-    }
-
-    th, td {
-      border: 1px solid var(--border);
-      padding: 8px 10px;
-      text-align: left;
-    }
-
-    th {
-      background: #f8fafc;
-      font-weight: 600;
-    }
-
-    .toolbar {
-      display: flex;
-      gap: 10px;
-      align-items: center;
-      flex-wrap: wrap;
-    }
+    .table-wrap { width: 100%; overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; margin-top: 8px; }
+    th, td { border: 1px solid var(--border); padding: 7px 9px; text-align: left; }
+    th { background: #f8fafc; font-weight: 700; }
   </style>
 </head>
 <body>
   <header>
     <div>
       <h1>Alimentos HCHF4 C.A. — Sistema Operativo</h1>
-      <div class="rif">RIF: J-404509216 · Backend: Render + Supabase</div>
+      <div class="sub">RIF: J-404509216 · "Nutriendo tu bienestar"</div>
     </div>
-    <div id="estado-api" class="badge">Verificando conexión...</div>
+    <div id="estado-api" class="badge">Verificando API...</div>
   </header>
 
+  <nav class="tabs" role="tablist">
+    <button class="tab-btn active" data-tab="crm" type="button">1. CRM y Preventa</button>
+    <button class="tab-btn" data-tab="ventas" type="button">2. Pedidos y Facturación</button>
+    <button class="tab-btn" data-tab="sica" type="button">3. Logística y Guías SICA</button>
+    <button class="tab-btn" data-tab="almacen" type="button">4. Almacén y Lotes (FEFO)</button>
+    <button class="tab-btn" data-tab="finanzas" type="button">5. Finanzas (CxC / CxP)</button>
+  </nav>
+
   <main>
-    <div class="grid-2">
-      <!-- Convertir Prospecto a Cliente -->
-      <section class="card">
-        <h2>Convertir Prospecto a Cliente</h2>
-        <form id="form-convertir">
-          <div class="field">
-            <label for="id_prospecto">ID Prospecto</label>
-            <input id="id_prospecto" type="number" required placeholder="Ej. 1" />
-          </div>
-          <div class="field">
-            <label for="tipo_contribuyente">Tipo de Contribuyente</label>
-            <select id="tipo_contribuyente">
-              <option value="ORDINARIO">ORDINARIO</option>
-              <option value="ESPECIAL">ESPECIAL</option>
-              <option value="FORMAL">FORMAL</option>
-            </select>
-          </div>
-          <div class="field">
-            <label for="condicion_pago">Condición de Pago</label>
-            <select id="condicion_pago">
-              <option value="CONTADO">CONTADO</option>
-              <option value="CREDITO">CREDITO</option>
-            </select>
-          </div>
-          <div class="field">
-            <label for="dias_credito">Días de Crédito</label>
-            <input id="dias_credito" type="number" value="0" min="0" />
-          </div>
-          <div class="field">
-            <label for="limite_credito">Límite de Crédito</label>
-            <input id="limite_credito" type="number" step="0.01" value="0" min="0" />
-          </div>
-          <button type="submit">Convertir a Cliente</button>
-        </form>
-        <div id="resp-convertir" class="msg"></div>
-      </section>
+    <!-- MODULO 1: CRM Y PREVENTA -->
+    <section id="tab-crm" class="panel active">
+      <div class="grid-2">
+        <div class="card">
+          <h2>Convertir Prospecto a Cliente</h2>
+          <form id="form-convertir">
+            <div class="field">
+              <label for="id_prospecto">ID Prospecto</label>
+              <input id="id_prospecto" type="number" required placeholder="Ej. 1" />
+            </div>
+            <div class="field">
+              <label for="tipo_contribuyente">Tipo de Contribuyente</label>
+              <select id="tipo_contribuyente">
+                <option value="ORDINARIO">ORDINARIO</option>
+                <option value="ESPECIAL">ESPECIAL</option>
+                <option value="FORMAL">FORMAL</option>
+                <option value="EXENTO">EXENTO</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="condicion_pago">Condición de Pago</label>
+              <select id="condicion_pago">
+                <option value="CONTADO">CONTADO</option>
+                <option value="CREDITO">CREDITO</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="dias_credito">Días de Crédito</label>
+              <input id="dias_credito" type="number" value="0" min="0" />
+            </div>
+            <div class="field">
+              <label for="limite_credito">Límite de Crédito (USD)</label>
+              <input id="limite_credito" type="number" step="0.01" value="0" min="0" />
+            </div>
+            <button class="action" type="submit">Convertir a Cliente</button>
+          </form>
+          <div id="resp-convertir" class="msg"></div>
+        </div>
 
-      <!-- Validar Guía SICA -->
-      <section class="card">
-        <h2>Validar Guía SICA en Destino</h2>
-        <form id="form-sica">
-          <div class="field">
-            <label for="id_guia_sica">ID Guía SICA</label>
-            <input id="id_guia_sica" type="number" required placeholder="Ej. 10" />
+        <div class="card">
+          <h2>Prospectos y Clientes Activos</h2>
+          <div class="toolbar">
+            <button class="action" id="btn-cargar-prospectos" type="button">Ver Prospectos</button>
+            <button class="action" id="btn-cargar-clientes" type="button">Ver Clientes</button>
           </div>
-          <div class="field">
-            <label for="fecha_validacion_destino">Fecha / Hora Recepción</label>
-            <input id="fecha_validacion_destino" type="datetime-local" />
-          </div>
-          <div class="field">
-            <label for="validado_por">Validado Por</label>
-            <input id="validado_por" type="text" placeholder="Nombre o usuario" />
-          </div>
-          <div class="field">
-            <label for="observacion_recepcion">Observación de Recepción</label>
-            <textarea id="observacion_recepcion" rows="2" placeholder="Sin novedades..."></textarea>
-          </div>
-          <button type="submit">Validar Guía SICA</button>
-        </form>
-        <div id="resp-sica" class="msg"></div>
-      </section>
-    </div>
-
-    <!-- Reporte de Ventas Diarias -->
-    <section class="card">
-      <h2>Reporte de Ventas Diarias</h2>
-      <div class="toolbar">
-        <button id="btn-ventas" type="button">Actualizar Ventas Diarias</button>
+          <div id="resp-crm" class="msg"></div>
+          <div id="tabla-crm" class="table-wrap"></div>
+        </div>
       </div>
-      <div id="resp-ventas" class="msg"></div>
-      <table>
-        <thead>
-          <tr>
-            <th>Fecha</th>
-            <th>Vendedor</th>
-            <th>Zona Comercial</th>
-            <th>Total Ventas</th>
-          </tr>
-        </thead>
-        <tbody id="tabla-ventas-body">
-          <tr>
-            <td colspan="4">Presiona "Actualizar Ventas Diarias" para consultar.</td>
-          </tr>
-        </tbody>
-      </table>
+    </section>
+
+    <!-- MODULO 2: PEDIDOS Y FACTURACION -->
+    <section id="tab-ventas" class="panel">
+      <div class="grid-2">
+        <div class="card">
+          <h2>Reservar Stock FEFO para Prepedido</h2>
+          <form id="form-reservar">
+            <div class="field">
+              <label for="res_id_prepedido">ID Prepedido</label>
+              <input id="res_id_prepedido" type="number" required />
+            </div>
+            <button class="action" type="submit">Reservar Lotes FEFO</button>
+          </form>
+          <div id="resp-reservar" class="msg"></div>
+        </div>
+
+        <div class="card">
+          <h2>Facturar Prepedido</h2>
+          <form id="form-facturar">
+            <div class="field">
+              <label for="fac_id_prepedido">ID Prepedido</label>
+              <input id="fac_id_prepedido" type="number" required />
+            </div>
+            <div class="field">
+              <label for="numero_factura">Número de Factura</label>
+              <input id="numero_factura" type="text" required placeholder="Ej. FAC-00010" />
+            </div>
+            <div class="field">
+              <label for="numero_control_fiscal">Número de Control Fiscal</label>
+              <input id="numero_control_fiscal" type="text" required placeholder="Ej. 00-001234" />
+            </div>
+            <div class="field">
+              <label for="emitida_por">ID Usuario Emisor</label>
+              <input id="emitida_por" type="number" value="1" required />
+            </div>
+            <div class="field">
+              <label for="porcentaje_igtf">% IGTF</label>
+              <input id="porcentaje_igtf" type="number" step="0.01" value="0" />
+            </div>
+            <button class="action" type="submit">Emitir Factura</button>
+          </form>
+          <div id="resp-facturar" class="msg"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Reporte de Ventas Diarias y Prepedidos</h2>
+        <div class="toolbar">
+          <button class="action" id="btn-ventas-diarias" type="button">Ventas Diarias</button>
+          <button class="action" id="btn-prepedidos" type="button">Ver Prepedidos</button>
+        </div>
+        <div id="resp-ventas" class="msg"></div>
+        <div id="tabla-ventas" class="table-wrap"></div>
+      </div>
+    </section>
+
+    <!-- MODULO 3: LOGISTICA Y GUIAS SICA -->
+    <section id="tab-sica" class="panel">
+      <div class="grid-2">
+        <div class="card">
+          <h2>Validar Guía SICA en Destino</h2>
+          <form id="form-sica-validar">
+            <div class="field">
+              <label for="val_id_guia">ID Guía SICA</label>
+              <input id="val_id_guia" type="number" required />
+            </div>
+            <div class="field">
+              <label for="val_fecha">Fecha / Hora Recepción</label>
+              <input id="val_fecha" type="datetime-local" />
+            </div>
+            <div class="field">
+              <label for="val_usuario">ID Usuario Validador</label>
+              <input id="val_usuario" type="number" value="1" />
+            </div>
+            <div class="field">
+              <label for="val_obs">Observación</label>
+              <textarea id="val_obs" rows="2"></textarea>
+            </div>
+            <button class="action" type="submit">Validar Guía SICA</button>
+          </form>
+          <div id="resp-sica-validar" class="msg"></div>
+        </div>
+
+        <div class="card">
+          <h2>Anular Guía SICA</h2>
+          <form id="form-sica-anular">
+            <div class="field">
+              <label for="anu_id_guia">ID Guía SICA</label>
+              <input id="anu_id_guia" type="number" required />
+            </div>
+            <div class="field">
+              <label for="anu_usuario">ID Usuario que Anula</label>
+              <input id="anu_usuario" type="number" value="1" required />
+            </div>
+            <div class="field">
+              <label for="anu_motivo">Motivo de Anulación (Obligatorio)</label>
+              <textarea id="anu_motivo" rows="2" required></textarea>
+            </div>
+            <button class="action danger" type="submit">Anular Guía SICA</button>
+          </form>
+          <div id="resp-sica-anular" class="msg"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Monitoreo de Guías SICA</h2>
+        <div class="toolbar">
+          <button class="action" id="btn-sica-pendientes" type="button">Pendientes por Validar</button>
+          <button class="action" id="btn-sica-todas" type="button">Todas las Guías SICA</button>
+        </div>
+        <div id="resp-sica-lista" class="msg"></div>
+        <div id="tabla-sica" class="table-wrap"></div>
+      </div>
+    </section>
+
+    <!-- MODULO 4: ALMACEN Y LOTES FEFO -->
+    <section id="tab-almacen" class="panel">
+      <div class="card">
+        <h2>Semáforo de Vencimiento de Lotes (FEFO) y Catálogo SKU</h2>
+        <div class="toolbar">
+          <button class="action" id="btn-fefo" type="button">Alertas Vencimiento FEFO</button>
+          <button class="action" id="btn-skus" type="button">Catálogo de SKUs</button>
+        </div>
+        <div id="resp-almacen" class="msg"></div>
+        <div id="tabla-almacen" class="table-wrap"></div>
+      </div>
+    </section>
+
+    <!-- MODULO 5: FINANZAS (CXC / CXP / BANCOS) -->
+    <section id="tab-finanzas" class="panel">
+      <div class="card">
+        <h2>Antigüedad CxC, CxP y Cajas/Bancos</h2>
+        <div class="toolbar">
+          <button class="action" id="btn-cxc" type="button">Cuentas por Cobrar (CxC)</button>
+          <button class="action" id="btn-cxp" type="button">Cuentas por Pagar (CxP)</button>
+          <button class="action" id="btn-bancos" type="button">Bancos y Cajas</button>
+        </div>
+        <div id="resp-finanzas" class="msg"></div>
+        <div id="tabla-finanzas" class="table-wrap"></div>
+      </div>
     </section>
   </main>
 
   <script>
     const API_BASE_URL = 'https://compania-hchf4-c-a.onrender.com';
 
+    // Navegación por pestañas
+    document.querySelectorAll('.tab-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach((b) => b.classList.remove('active'));
+        document.querySelectorAll('.panel').forEach((p) => p.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById(`tab-${btn.dataset.tab}`).classList.add('active');
+      });
+    });
+
     async function llamarApi(ruta, opciones = {}) {
       const config = {
         method: opciones.method || 'GET',
-        headers: {
-          'Content-Type': 'application/json',
-          ...(opciones.headers || {})
-        }
+        headers: { 'Content-Type': 'application/json', ...(opciones.headers || {}) }
       };
-
-      if (opciones.body !== undefined) {
-        config.body = JSON.stringify(opciones.body);
-      }
-
+      if (opciones.body !== undefined) config.body = JSON.stringify(opciones.body);
       const res = await fetch(`${API_BASE_URL}${ruta}`, config);
       const data = await res.json().catch(() => ({}));
-
-      if (!res.ok || data.ok === false) {
-        throw new Error(data.error || `Error HTTP ${res.status}`);
-      }
-
+      if (!res.ok || data.ok === false) throw new Error(data.error || `Error HTTP ${res.status}`);
       return data;
     }
 
-    function mostrarMensaje(el, texto, esError = false) {
+    function mostrarMsg(el, texto, esError = false) {
       el.textContent = texto;
       el.className = `msg ${esError ? 'err' : 'ok'}`;
+    }
+
+    function renderTabla(contenedor, filas) {
+      if (!Array.isArray(filas) || filas.length === 0) {
+        contenedor.innerHTML = '<p>No hay registros para mostrar.</p>';
+        return;
+      }
+      const cols = Object.keys(filas[0]);
+      const thead = `<thead><tr>${cols.map((c) => `<th>${c}</th>`).join('')}</tr></thead>`;
+      const tbody = `<tbody>${filas
+        .map((r) => `<tr>${cols.map((c) => `<td>${r[c] ?? ''}</td>`).join('')}</tr>`)
+        .join('')}</tbody>`;
+      contenedor.innerHTML = `<table>${thead}${tbody}</table>`;
+    }
+
+    async function cargarLista(ruta, msgEl, tablaEl, etiqueta) {
+      mostrarMsg(msgEl, `Consultando ${etiqueta}...`, false);
+      try {
+        const data = await llamarApi(ruta);
+        const filas = Array.isArray(data.data) ? data.data : [];
+        renderTabla(tablaEl, filas);
+        mostrarMsg(msgEl, `${etiqueta}: ${filas.length} registro(s).`, false);
+      } catch (err) {
+        mostrarMsg(msgEl, `Error en ${etiqueta}: ${err.message}`, true);
+      }
     }
 
     async function verificarSalud() {
       const badge = document.getElementById('estado-api');
       try {
         const data = await llamarApi('/api/health');
-        const empresa = data.empresa
-          ? `${data.empresa.razon_social} (${data.empresa.rif})`
-          : 'Alimentos HCHF4 C.A.';
-        badge.textContent = `En línea · ${empresa}`;
+        const emp = data.empresa ? `${data.empresa.razon_social} (${data.empresa.rif})` : 'Alimentos HCHF4 C.A.';
+        badge.textContent = `En línea · ${emp}`;
         badge.className = 'badge ok';
       } catch (err) {
         badge.textContent = `Error API: ${err.message}`;
@@ -325,90 +434,143 @@
       }
     }
 
+    // Módulo 1: CRM
     document.getElementById('form-convertir').addEventListener('submit', async (e) => {
       e.preventDefault();
       const box = document.getElementById('resp-convertir');
-
-      const payload = {
-        id_prospecto: Number(document.getElementById('id_prospecto').value),
-        tipo_contribuyente: document.getElementById('tipo_contribuyente').value,
-        condicion_pago: document.getElementById('condicion_pago').value,
-        dias_credito: Number(document.getElementById('dias_credito').value || 0),
-        limite_credito: Number(document.getElementById('limite_credito').value || 0),
-        origen_alta: 'PANEL_WEB'
-      };
-
       try {
         const data = await llamarApi('/api/clientes/convertir', {
           method: 'POST',
-          body: payload
+          body: {
+            id_prospecto: Number(document.getElementById('id_prospecto').value),
+            tipo_contribuyente: document.getElementById('tipo_contribuyente').value,
+            condicion_pago: document.getElementById('condicion_pago').value,
+            dias_credito: Number(document.getElementById('dias_credito').value || 0),
+            limite_credito: Number(document.getElementById('limite_credito').value || 0),
+            origen_alta: 'PANEL_WEB'
+          }
         });
-        mostrarMensaje(box, `Operación exitosa:\n${JSON.stringify(data, null, 2)}`, false);
+        mostrarMsg(box, `Prospecto convertido. ID Cliente: ${data.id_cliente}`, false);
       } catch (err) {
-        mostrarMensaje(box, `Error: ${err.message}`, true);
+        mostrarMsg(box, `Error: ${err.message}`, true);
       }
     });
 
-    document.getElementById('form-sica').addEventListener('submit', async (e) => {
+    document.getElementById('btn-cargar-prospectos').addEventListener('click', () =>
+      cargarLista('/api/crm/prospectos', document.getElementById('resp-crm'), document.getElementById('tabla-crm'), 'Prospectos')
+    );
+    document.getElementById('btn-cargar-clientes').addEventListener('click', () =>
+      cargarLista('/api/crm/clientes', document.getElementById('resp-crm'), document.getElementById('tabla-crm'), 'Clientes')
+    );
+
+    // Módulo 2: Ventas
+    document.getElementById('form-reservar').addEventListener('submit', async (e) => {
       e.preventDefault();
-      const box = document.getElementById('resp-sica');
-      const fechaRaw = document.getElementById('fecha_validacion_destino').value;
-
-      const payload = {
-        id_guia_sica: Number(document.getElementById('id_guia_sica').value),
-        fecha_validacion_destino: fechaRaw ? new Date(fechaRaw).toISOString() : null,
-        validado_por: document.getElementById('validado_por').value || null,
-        observacion_recepcion: document.getElementById('observacion_recepcion').value || null
-      };
-
+      const box = document.getElementById('resp-reservar');
       try {
-        const data = await llamarApi('/api/sica/validar', {
+        const data = await llamarApi('/api/ventas/reservar-fefo', {
           method: 'POST',
-          body: payload
+          body: { id_prepedido: Number(document.getElementById('res_id_prepedido').value) }
         });
-        mostrarMensaje(box, `Validación procesada:\n${JSON.stringify(data, null, 2)}`, false);
+        mostrarMsg(box, data.mensaje || 'Reserva FEFO completada.', false);
       } catch (err) {
-        mostrarMensaje(box, `Error: ${err.message}`, true);
+        mostrarMsg(box, `Error: ${err.message}`, true);
       }
     });
 
-    async function cargarVentasDiarias() {
-      const tbody = document.getElementById('tabla-ventas-body');
-      const box = document.getElementById('resp-ventas');
-      tbody.innerHTML = '<tr><td colspan="4">Cargando datos desde Render...</td></tr>';
-
+    document.getElementById('form-facturar').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const box = document.getElementById('resp-facturar');
       try {
-        const data = await llamarApi('/api/reportes/ventas-diarias');
-        const filas = Array.isArray(data.data) ? data.data : (Array.isArray(data) ? data : []);
-
-        if (filas.length === 0) {
-          tbody.innerHTML = '<tr><td colspan="4">No hay ventas registradas para mostrar.</td></tr>';
-          mostrarMensaje(box, 'Consulta completada sin filas.', false);
-          return;
-        }
-
-        tbody.innerHTML = filas
-          .map((f) => `
-            <tr>
-              <td>${f.fecha_venta ?? f.fecha ?? ''}</td>
-              <td>${f.vendedor ?? ''}</td>
-              <td>${f.zona_comercial ?? f.zona ?? ''}</td>
-              <td>${f.total_ventas ?? f.total ?? 0}</td>
-            </tr>
-          `)
-          .join('');
-
-        mostrarMensaje(box, `Se cargaron ${filas.length} registro(s).`, false);
+        const data = await llamarApi('/api/ventas/facturar', {
+          method: 'POST',
+          body: {
+            id_prepedido: Number(document.getElementById('fac_id_prepedido').value),
+            numero_factura: document.getElementById('numero_factura').value,
+            numero_control_fiscal: document.getElementById('numero_control_fiscal').value,
+            emitida_por: Number(document.getElementById('emitida_por').value || 1),
+            porcentaje_igtf: Number(document.getElementById('porcentaje_igtf').value || 0)
+          }
+        });
+        mostrarMsg(box, `Factura emitida. ID Factura: ${data.id_factura}`, false);
       } catch (err) {
-        tbody.innerHTML = '<tr><td colspan="4">Error al cargar reporte.</td></tr>';
-        mostrarMensaje(box, `Error: ${err.message}`, true);
+        mostrarMsg(box, `Error: ${err.message}`, true);
       }
-    }
+    });
 
-    document.getElementById('btn-ventas').addEventListener('click', cargarVentasDiarias);
+    document.getElementById('btn-ventas-diarias').addEventListener('click', () =>
+      cargarLista('/api/reportes/ventas-diarias', document.getElementById('resp-ventas'), document.getElementById('tabla-ventas'), 'Ventas Diarias')
+    );
+    document.getElementById('btn-prepedidos').addEventListener('click', () =>
+      cargarLista('/api/ventas/prepedidos', document.getElementById('resp-ventas'), document.getElementById('tabla-ventas'), 'Prepedidos')
+    );
+
+    // Módulo 3: SICA
+    document.getElementById('form-sica-validar').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const box = document.getElementById('resp-sica-validar');
+      const fechaRaw = document.getElementById('val_fecha').value;
+      try {
+        await llamarApi('/api/sica/validar', {
+          method: 'POST',
+          body: {
+            id_guia_sica: Number(document.getElementById('val_id_guia').value),
+            fecha_validacion_destino: fechaRaw ? new Date(fechaRaw).toISOString() : null,
+            validado_por: Number(document.getElementById('val_usuario').value || 1),
+            observacion_recepcion: document.getElementById('val_obs').value || null
+          }
+        });
+        mostrarMsg(box, 'Guía SICA validada en destino correctamente.', false);
+      } catch (err) {
+        mostrarMsg(box, `Error: ${err.message}`, true);
+      }
+    });
+
+    document.getElementById('form-sica-anular').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const box = document.getElementById('resp-sica-anular');
+      try {
+        await llamarApi('/api/sica/anular', {
+          method: 'POST',
+          body: {
+            id_guia_sica: Number(document.getElementById('anu_id_guia').value),
+            motivo_anulacion: document.getElementById('anu_motivo').value,
+            anulado_por: Number(document.getElementById('anu_usuario').value || 1)
+          }
+        });
+        mostrarMsg(box, 'Guía SICA anulada y registrada en auditoría.', false);
+      } catch (err) {
+        mostrarMsg(box, `Error: ${err.message}`, true);
+      }
+    });
+
+    document.getElementById('btn-sica-pendientes').addEventListener('click', () =>
+      cargarLista('/api/sica/pendientes', document.getElementById('resp-sica-lista'), document.getElementById('tabla-sica'), 'Guías SICA Pendientes')
+    );
+    document.getElementById('btn-sica-todas').addEventListener('click', () =>
+      cargarLista('/api/sica/guias', document.getElementById('resp-sica-lista'), document.getElementById('tabla-sica'), 'Todas las Guías SICA')
+    );
+
+    // Módulo 4: Almacén FEFO
+    document.getElementById('btn-fefo').addEventListener('click', () =>
+      cargarLista('/api/almacen/fefo', document.getElementById('resp-almacen'), document.getElementById('tabla-almacen'), 'Alertas FEFO')
+    );
+    document.getElementById('btn-skus').addEventListener('click', () =>
+      cargarLista('/api/almacen/skus', document.getElementById('resp-almacen'), document.getElementById('tabla-almacen'), 'Catálogo SKU')
+    );
+
+    // Módulo 5: Finanzas
+    document.getElementById('btn-cxc').addEventListener('click', () =>
+      cargarLista('/api/finanzas/cxc', document.getElementById('resp-finanzas'), document.getElementById('tabla-finanzas'), 'Cuentas por Cobrar')
+    );
+    document.getElementById('btn-cxp').addEventListener('click', () =>
+      cargarLista('/api/finanzas/cxp', document.getElementById('resp-finanzas'), document.getElementById('tabla-finanzas'), 'Cuentas por Pagar')
+    );
+    document.getElementById('btn-bancos').addEventListener('click', () =>
+      cargarLista('/api/finanzas/bancos-cajas', document.getElementById('resp-finanzas'), document.getElementById('tabla-finanzas'), 'Bancos y Cajas')
+    );
 
     verificarSalud();
-    cargarVentasDiarias();
   </script>
 </body>
 </html>
