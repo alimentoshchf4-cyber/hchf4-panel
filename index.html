@@ -1,1 +1,414 @@
-https://compania-hchf4-c-a.onrender.com
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Panel Operativo — Alimentos HCHF4 C.A.</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --primary: #0f766e;
+      --primary-hover: #115e59;
+      --border: #e2e8f0;
+      --ok-bg: #dcfce7;
+      --ok-text: #166534;
+      --err-bg: #fee2e2;
+      --err-text: #991b1b;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+
+    header {
+      background: #0f172a;
+      color: #ffffff;
+      padding: 18px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 1.2rem;
+    }
+
+    header .rif {
+      font-size: 0.9rem;
+      color: #cbd5e1;
+    }
+
+    .badge {
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      background: #334155;
+      color: #f8fafc;
+    }
+
+    .badge.ok {
+      background: var(--ok-bg);
+      color: var(--ok-text);
+    }
+
+    .badge.err {
+      background: var(--err-bg);
+      color: var(--err-text);
+    }
+
+    main {
+      max-width: 1120px;
+      margin: 24px auto;
+      padding: 0 16px;
+      display: grid;
+      gap: 20px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 20px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 20px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+    }
+
+    .card h2 {
+      margin: 0 0 14px;
+      font-size: 1.05rem;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 8px;
+    }
+
+    .field {
+      margin-bottom: 12px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 4px;
+      color: #334155;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      font-size: 0.95rem;
+      font-family: inherit;
+    }
+
+    button {
+      background: var(--primary);
+      color: #ffffff;
+      border: none;
+      border-radius: 6px;
+      padding: 10px 16px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: var(--primary-hover);
+    }
+
+    .msg {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 6px;
+      font-size: 0.88rem;
+      white-space: pre-wrap;
+      display: none;
+    }
+
+    .msg.ok {
+      display: block;
+      background: var(--ok-bg);
+      color: var(--ok-text);
+    }
+
+    .msg.err {
+      display: block;
+      background: var(--err-bg);
+      color: var(--err-text);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 12px;
+      font-size: 0.9rem;
+    }
+
+    th, td {
+      border: 1px solid var(--border);
+      padding: 8px 10px;
+      text-align: left;
+    }
+
+    th {
+      background: #f8fafc;
+      font-weight: 600;
+    }
+
+    .toolbar {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Alimentos HCHF4 C.A. — Sistema Operativo</h1>
+      <div class="rif">RIF: J-404509216 · Backend: Render + Supabase</div>
+    </div>
+    <div id="estado-api" class="badge">Verificando conexión...</div>
+  </header>
+
+  <main>
+    <div class="grid-2">
+      <!-- Convertir Prospecto a Cliente -->
+      <section class="card">
+        <h2>Convertir Prospecto a Cliente</h2>
+        <form id="form-convertir">
+          <div class="field">
+            <label for="id_prospecto">ID Prospecto</label>
+            <input id="id_prospecto" type="number" required placeholder="Ej. 1" />
+          </div>
+          <div class="field">
+            <label for="tipo_contribuyente">Tipo de Contribuyente</label>
+            <select id="tipo_contribuyente">
+              <option value="ORDINARIO">ORDINARIO</option>
+              <option value="ESPECIAL">ESPECIAL</option>
+              <option value="FORMAL">FORMAL</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="condicion_pago">Condición de Pago</label>
+            <select id="condicion_pago">
+              <option value="CONTADO">CONTADO</option>
+              <option value="CREDITO">CREDITO</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="dias_credito">Días de Crédito</label>
+            <input id="dias_credito" type="number" value="0" min="0" />
+          </div>
+          <div class="field">
+            <label for="limite_credito">Límite de Crédito</label>
+            <input id="limite_credito" type="number" step="0.01" value="0" min="0" />
+          </div>
+          <button type="submit">Convertir a Cliente</button>
+        </form>
+        <div id="resp-convertir" class="msg"></div>
+      </section>
+
+      <!-- Validar Guía SICA -->
+      <section class="card">
+        <h2>Validar Guía SICA en Destino</h2>
+        <form id="form-sica">
+          <div class="field">
+            <label for="id_guia_sica">ID Guía SICA</label>
+            <input id="id_guia_sica" type="number" required placeholder="Ej. 10" />
+          </div>
+          <div class="field">
+            <label for="fecha_validacion_destino">Fecha / Hora Recepción</label>
+            <input id="fecha_validacion_destino" type="datetime-local" />
+          </div>
+          <div class="field">
+            <label for="validado_por">Validado Por</label>
+            <input id="validado_por" type="text" placeholder="Nombre o usuario" />
+          </div>
+          <div class="field">
+            <label for="observacion_recepcion">Observación de Recepción</label>
+            <textarea id="observacion_recepcion" rows="2" placeholder="Sin novedades..."></textarea>
+          </div>
+          <button type="submit">Validar Guía SICA</button>
+        </form>
+        <div id="resp-sica" class="msg"></div>
+      </section>
+    </div>
+
+    <!-- Reporte de Ventas Diarias -->
+    <section class="card">
+      <h2>Reporte de Ventas Diarias</h2>
+      <div class="toolbar">
+        <button id="btn-ventas" type="button">Actualizar Ventas Diarias</button>
+      </div>
+      <div id="resp-ventas" class="msg"></div>
+      <table>
+        <thead>
+          <tr>
+            <th>Fecha</th>
+            <th>Vendedor</th>
+            <th>Zona Comercial</th>
+            <th>Total Ventas</th>
+          </tr>
+        </thead>
+        <tbody id="tabla-ventas-body">
+          <tr>
+            <td colspan="4">Presiona "Actualizar Ventas Diarias" para consultar.</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+  </main>
+
+  <script>
+    const API_BASE_URL = 'https://compania-hchf4-c-a.onrender.com';
+
+    async function llamarApi(ruta, opciones = {}) {
+      const config = {
+        method: opciones.method || 'GET',
+        headers: {
+          'Content-Type': 'application/json',
+          ...(opciones.headers || {})
+        }
+      };
+
+      if (opciones.body !== undefined) {
+        config.body = JSON.stringify(opciones.body);
+      }
+
+      const res = await fetch(`${API_BASE_URL}${ruta}`, config);
+      const data = await res.json().catch(() => ({}));
+
+      if (!res.ok || data.ok === false) {
+        throw new Error(data.error || `Error HTTP ${res.status}`);
+      }
+
+      return data;
+    }
+
+    function mostrarMensaje(el, texto, esError = false) {
+      el.textContent = texto;
+      el.className = `msg ${esError ? 'err' : 'ok'}`;
+    }
+
+    async function verificarSalud() {
+      const badge = document.getElementById('estado-api');
+      try {
+        const data = await llamarApi('/api/health');
+        const empresa = data.empresa
+          ? `${data.empresa.razon_social} (${data.empresa.rif})`
+          : 'Alimentos HCHF4 C.A.';
+        badge.textContent = `En línea · ${empresa}`;
+        badge.className = 'badge ok';
+      } catch (err) {
+        badge.textContent = `Error API: ${err.message}`;
+        badge.className = 'badge err';
+      }
+    }
+
+    document.getElementById('form-convertir').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const box = document.getElementById('resp-convertir');
+
+      const payload = {
+        id_prospecto: Number(document.getElementById('id_prospecto').value),
+        tipo_contribuyente: document.getElementById('tipo_contribuyente').value,
+        condicion_pago: document.getElementById('condicion_pago').value,
+        dias_credito: Number(document.getElementById('dias_credito').value || 0),
+        limite_credito: Number(document.getElementById('limite_credito').value || 0),
+        origen_alta: 'PANEL_WEB'
+      };
+
+      try {
+        const data = await llamarApi('/api/clientes/convertir', {
+          method: 'POST',
+          body: payload
+        });
+        mostrarMensaje(box, `Operación exitosa:\n${JSON.stringify(data, null, 2)}`, false);
+      } catch (err) {
+        mostrarMensaje(box, `Error: ${err.message}`, true);
+      }
+    });
+
+    document.getElementById('form-sica').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const box = document.getElementById('resp-sica');
+      const fechaRaw = document.getElementById('fecha_validacion_destino').value;
+
+      const payload = {
+        id_guia_sica: Number(document.getElementById('id_guia_sica').value),
+        fecha_validacion_destino: fechaRaw ? new Date(fechaRaw).toISOString() : null,
+        validado_por: document.getElementById('validado_por').value || null,
+        observacion_recepcion: document.getElementById('observacion_recepcion').value || null
+      };
+
+      try {
+        const data = await llamarApi('/api/sica/validar', {
+          method: 'POST',
+          body: payload
+        });
+        mostrarMensaje(box, `Validación procesada:\n${JSON.stringify(data, null, 2)}`, false);
+      } catch (err) {
+        mostrarMensaje(box, `Error: ${err.message}`, true);
+      }
+    });
+
+    async function cargarVentasDiarias() {
+      const tbody = document.getElementById('tabla-ventas-body');
+      const box = document.getElementById('resp-ventas');
+      tbody.innerHTML = '<tr><td colspan="4">Cargando datos desde Render...</td></tr>';
+
+      try {
+        const data = await llamarApi('/api/reportes/ventas-diarias');
+        const filas = Array.isArray(data.data) ? data.data : (Array.isArray(data) ? data : []);
+
+        if (filas.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="4">No hay ventas registradas para mostrar.</td></tr>';
+          mostrarMensaje(box, 'Consulta completada sin filas.', false);
+          return;
+        }
+
+        tbody.innerHTML = filas
+          .map((f) => `
+            <tr>
+              <td>${f.fecha_venta ?? f.fecha ?? ''}</td>
+              <td>${f.vendedor ?? ''}</td>
+              <td>${f.zona_comercial ?? f.zona ?? ''}</td>
+              <td>${f.total_ventas ?? f.total ?? 0}</td>
+            </tr>
+          `)
+          .join('');
+
+        mostrarMensaje(box, `Se cargaron ${filas.length} registro(s).`, false);
+      } catch (err) {
+        tbody.innerHTML = '<tr><td colspan="4">Error al cargar reporte.</td></tr>';
+        mostrarMensaje(box, `Error: ${err.message}`, true);
+      }
+    }
+
+    document.getElementById('btn-ventas').addEventListener('click', cargarVentasDiarias);
+
+    verificarSalud();
+    cargarVentasDiarias();
+  </script>
+</body>
+</html>
